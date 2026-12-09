@@ -1,0 +1,137 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Flask e Angular, pagina iniziale">
+      <span class="brand-mark">F</span>
+      <span>Flask <span class="brand-plus">+</span> Angular</span>
+    </a>
+    <span class="api-status"><span class="status-dot"></span> API REST</span>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow">IL MIO PRIMO PROGETTO FULL-STACK</p>
+      <h1 id="page-title">Un backend Python.<br /><span>Una nuova connessione.</span></h1>
+      <p class="hero-description">
+        Flask serve i dati, Angular li trasforma in un'esperienza interattiva.
+        Semplice, tipizzato e pronto a partire.
+      </p>
+      <a class="hero-link" href="#citta">Esplora le città <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="code-card" aria-label="Esempio di richiesta API">
+      <div class="code-card-header"><span></span><span></span><span></span><small>GET /api/dati</small></div>
+      <pre><code><span class="code-purple">const</span> response = <span class="code-purple">await</span>
+  http.get&lt;CitiesResponse&gt;(apiUrl);
+
+<span class="code-comment">// JSON, direttamente in Angular</span>
+response.<span class="code-yellow">subscribe</span>(result =&gt;
+  this.cities.<span class="code-yellow">set</span>(result.dati)
+);</code></pre>
+      <div class="code-card-footer"><span class="code-check">✓</span> Connessione REST</div>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <section class="notice" role="status">Connessione al backend in corso…</section>
+  } @else if (error()) {
+    <section class="notice notice-error" role="alert">
+      <strong>Backend non raggiungibile</strong>
+      <p>{{ error() }}</p>
+      <p>Avvia Flask nella cartella <code>backend</code>, poi ricarica la pagina.</p>
+    </section>
+  } @else {
+    @if (profile(); as user) {
+      <section class="profile-card" aria-label="Profilo">
+        <div class="avatar" aria-hidden="true">SF</div>
+        <div class="profile-details">
+          <p class="eyebrow">DAL BACKEND FLASK</p>
+          <h2>{{ user.nome }}</h2>
+          <p>{{ user.descrizione }}</p>
+        </div>
+        <span class="role-badge">{{ user.ruolo }}</span>
+      </section>
+    }
+
+    <section class="greeting-card" aria-labelledby="greeting-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PROVA TU</p>
+          <h2 id="greeting-title">Manda un saluto</h2>
+        </div>
+        <span class="step-number">01</span>
+      </div>
+      <form class="greeting-form" (submit)="$event.preventDefault(); sayHello()">
+        <label for="visitor-name">Come ti chiami?</label>
+        <div class="input-row">
+          <input
+            id="visitor-name"
+            type="text"
+            maxlength="80"
+            autocomplete="name"
+            placeholder="Scrivi il tuo nome"
+            [value]="name()"
+            (input)="updateName($event)"
+          />
+          <button type="submit" [disabled]="!name().trim()">Saluta <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+      @if (greeting(); as hello) {
+        <p class="greeting-result" role="status">{{ hello.messaggio }}</p>
+      }
+      @if (greetingError()) {
+        <p class="inline-error" role="alert">{{ greetingError() }}</p>
+      }
+    </section>
+
+    <section id="citta" class="cities-section" aria-labelledby="cities-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DATI DAL CSV · FLASK + PANDAS</p>
+          <h2 id="cities-title">Città italiane</h2>
+        </div>
+        <span class="count-badge">{{ filteredCities().length }} <span>/ {{ totalCities() }}</span></span>
+      </div>
+
+      <label class="search-box" for="city-filter">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="city-filter"
+          type="search"
+          placeholder="Cerca per città, provincia o regione…"
+          [value]="filter()"
+          (input)="updateFilter($event)"
+        />
+      </label>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">CITTÀ</th>
+              <th scope="col">PROV.</th>
+              <th scope="col">REGIONE</th>
+              <th scope="col" class="population-heading">ABITANTI</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (city of filteredCities(); track city.citta) {
+              <tr>
+                <td class="city-name">{{ city.citta }}</td>
+                <td><span class="province-tag">{{ city.provincia }}</span></td>
+                <td>{{ city.regione }}</td>
+                <td class="population">{{ city.abitanti | number }}</td>
+              </tr>
+            } @empty {
+              <tr><td class="empty-state" colspan="4">Nessuna città corrisponde alla ricerca.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="data-caption">Dati dimostrativi · Risposta JSON da <code>/api/dati</code></p>
+    </section>
+  }
+
+  <footer class="footer">
+    <span>Un esercizio di backend e frontend, fatto con curiosità.</span>
+    <span>PYTHON <b>·</b> FLASK <b>·</b> ANGULAR</span>
+  </footer>
+</main>
